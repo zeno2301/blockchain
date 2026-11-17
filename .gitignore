@@ -1,1 +1,21 @@
+# dependencies
+node_modules
 
+# hardhat
+packages/hardhat/artifacts
+packages/hardhat/cache
+packages/hardhat/typechain-types
+packages/hardhat/deployments/localhost
+
+# next.js
+packages/nextjs/.next
+packages/nextjs/out
+packages/nextjs/next-env.d.ts
+
+# env
+.env
+.env.local
+
+# misc
+.DS_Store
+*.log

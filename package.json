@@ -1,1 +1,16 @@
-
+{
+  "name": "blockchain-voting-dapp",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/hardhat",
+    "packages/nextjs"
+  ],
+  "scripts": {
+    "chain": "yarn workspace @blockchain/hardhat chain",
+    "compile": "yarn workspace @blockchain/hardhat compile",
+    "deploy": "yarn workspace @blockchain/hardhat deploy",
+    "test": "yarn workspace @blockchain/hardhat test",
+    "start": "yarn workspace @blockchain/nextjs dev"
+  }
+}
