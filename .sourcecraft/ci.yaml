@@ -20,6 +20,19 @@ workflows:
                 yarn install --non-interactive --ignore-engines
                 yarn workspace @blockchain/hardhat test
 
+      - name: deploy-check
+        cubes:
+          - name: hardhat-deploy
+            image: node:22-bookworm
+            env:
+              CI: "true"
+            script:
+              - |
+                set -e
+                corepack enable
+                yarn install --non-interactive --ignore-engines
+                yarn workspace @blockchain/hardhat deploy
+
       - name: frontend-build
         cubes:
           - name: next-build
