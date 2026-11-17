@@ -1,0 +1,35 @@
+on:
+  push:
+    - workflows: [verify]
+      filter:
+        branches: ["main"]
+
+workflows:
+  verify:
+    tasks:
+      - name: contract-tests
+        cubes:
+          - name: hardhat-test
+            image: node:20-bookworm
+            env:
+              CI: "true"
+            script:
+              - |
+                set -e
+                corepack enable
+                yarn install --non-interactive
+                yarn workspace @blockchain/hardhat test
+
+      - name: frontend-build
+        cubes:
+          - name: next-build
+            image: node:20-bookworm
+            env:
+              CI: "true"
+              NEXT_TELEMETRY_DISABLED: "1"
+            script:
+              - |
+                set -e
+                corepack enable
+                yarn install --non-interactive
+                yarn workspace @blockchain/nextjs build
