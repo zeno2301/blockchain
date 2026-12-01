@@ -27,6 +27,7 @@ export default function VotePage() {
   const { address, isConnected: isWalletConnected } = useAccount();
   const [hash, setHash] = useState<`0x${string}` | undefined>(undefined);
   const [action, setAction] = useState<Action | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const results = useReadContract({
     address: VOTING_ADDRESS,
@@ -84,6 +85,7 @@ export default function VotePage() {
   async function send(kind: Action, support: boolean, open: boolean) {
     reset();
     setHash(undefined);
+    setSendError(null);
     setAction(kind);
 
     try {
@@ -103,14 +105,20 @@ export default function VotePage() {
             });
 
       setHash(txHash);
-    } catch {
-      // Текст ошибки отображается из writeError
+    } catch (error) {
+      // Ошибку показываем пользователю и дублируем в консоль для диагностики
+      console.error("Не удалось отправить транзакцию:", error);
+      setSendError(
+        errorText(error as { message?: string; shortMessage?: string } | null) ||
+          "Транзакция не отправлена",
+      );
     }
   }
 
   const voteDisabled = !isConnected || !votingOpen || alreadyVoted || isPending || isConfirming;
   const toggleDisabled = !isConnected || isPending || isConfirming;
   const currentError = writeError ?? receiptError;
+  const errorMessage = currentError ? errorText(currentError) : sendError;
 
   return (
     <>
@@ -189,7 +197,7 @@ export default function VotePage() {
             </div>
           </div>
         )}
-        {currentError && <div className="status error">Ошибка: {errorText(currentError)}</div>}
+        {errorMessage && <div className="status error">Ошибка: {errorMessage}</div>}
       </section>
 
       {isOwner && (
