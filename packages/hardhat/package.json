@@ -5,7 +5,8 @@
   "scripts": {
     "chain": "hardhat node",
     "compile": "hardhat compile",
-    "deploy": "hardhat deploy",
+    "deploy": "hardhat deploy --network localhost",
+    "deploy:ci": "hardhat deploy --network hardhat",
     "test": "hardhat test"
   },
   "devDependencies": {

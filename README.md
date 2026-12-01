@@ -47,7 +47,13 @@ packages/
 
 ## Запуск
 
-Требования: Node.js 18+, Yarn, расширение MetaMask в браузере.
+Требования: Node.js 22.12 или новее (проверено на 22.x), Yarn 1.22,
+расширение MetaMask в браузере.
+
+> Порядок важен: `yarn chain` должен быть запущен **до** `yarn deploy`,
+> иначе деплой не найдёт сеть `localhost`. Контракт разворачивается в сеть
+> `localhost` (chainId 31337), поэтому после деплоя адрес сохраняется в
+> `packages/hardhat/deployments/localhost/Voting.json`.
 
 ```bash
 # 1. установка зависимостей
@@ -98,9 +104,10 @@ yarn test
 ## Проверка в CI
 
 Файл `.sourcecraft/ci.yaml` описывает рабочий процесс `verify`, который на каждый
-push в `main` выполняет две задачи:
+push в `main` выполняет три задачи:
 
 - `contract-tests` — установка зависимостей, компиляция контракта и `hardhat test`;
+- `deploy-check` — проверка скрипта деплоя в тестовой сети (`hardhat deploy`);
 - `frontend-build` — production-сборка Next.js (`next build`).
 
 ## Ручное тестирование (чек-лист для скриншотов)
