@@ -209,14 +209,14 @@ export default function VotePage() {
           <div className="row">
             <button
               className="ghost"
-              disabled={toggleDisabled || votingOpen}
+              disabled={toggleDisabled || !votingOpen}
               onClick={() => send("toggle", true, false)}
             >
               Закрыть приём голосов
             </button>
             <button
               className="ghost"
-              disabled={toggleDisabled || !votingOpen}
+              disabled={toggleDisabled || votingOpen}
               onClick={() => send("toggle", true, true)}
             >
               Открыть приём голосов
