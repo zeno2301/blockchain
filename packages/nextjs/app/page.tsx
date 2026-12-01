@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAccount, useReadContract } from "wagmi";
 import { VOTING_ADDRESS, votingAbi } from "../contracts/voting";
 
@@ -8,7 +9,16 @@ import { VOTING_ADDRESS, votingAbi } from "../contracts/voting";
  * Страница чтения данных: тема голосования, результаты и статус текущего адреса.
  */
 export default function ResultsPage() {
+  const [mounted, setMounted] = useState(false);
   const { address } = useAccount();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Адрес учитывается только после гидратации: на сервере кошелька нет,
+  // иначе разметка сервера и клиента расходится (ошибка гидратации React).
+  const activeAddress = mounted ? address : undefined;
 
   const topic = useReadContract({
     address: VOTING_ADDRESS,
@@ -67,9 +77,9 @@ export default function ResultsPage() {
       </div>
 
       <div className="status">
-        {!address && "Кошелёк не подключён — подключите MetaMask, чтобы увидеть свой статус."}
-        {address && hasVoted && "Вы уже проголосовали. Повторное голосование заблокировано контрактом."}
-        {address && !hasVoted && "Вы ещё не голосовали — можно отдать один голос."}
+        {!activeAddress && "Кошелёк не подключён — подключите MetaMask, чтобы увидеть свой статус."}
+        {activeAddress && hasVoted && "Вы уже проголосовали. Повторное голосование заблокировано контрактом."}
+        {activeAddress && !hasVoted && "Вы ещё не голосовали — можно отдать один голос."}
       </div>
 
       <p className="muted" style={{ marginTop: 16 }}>

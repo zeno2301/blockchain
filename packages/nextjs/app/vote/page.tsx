@@ -23,7 +23,8 @@ function errorText(error: { message?: string; shortMessage?: string } | null | u
  * с отображением статуса транзакции (загрузка / успех / ошибка).
  */
 export default function VotePage() {
-  const { address, isConnected } = useAccount();
+  const [mounted, setMounted] = useState(false);
+  const { address, isConnected: isWalletConnected } = useAccount();
   const [hash, setHash] = useState<`0x${string}` | undefined>(undefined);
   const [action, setAction] = useState<Action | null>(null);
 
@@ -58,8 +59,18 @@ export default function VotePage() {
   const [forVotes, againstVotes, votingOpen] = results.data ?? ([0n, 0n, false] as const);
   const [hasVoted] = status.data ?? ([false, false] as const);
 
+  // Состояние кошелька учитывается только после гидратации: на сервере его нет,
+  // иначе разметка сервера и клиента расходится (ошибка гидратации React).
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isConnected = mounted && isWalletConnected;
+  const alreadyVoted = mounted && hasVoted;
+  const voterAddress = mounted ? address : undefined;
+
   const isOwner = Boolean(
-    address && owner.data && address.toLowerCase() === owner.data.toLowerCase(),
+    voterAddress && owner.data && voterAddress.toLowerCase() === owner.data.toLowerCase(),
   );
 
   useEffect(() => {
@@ -97,7 +108,7 @@ export default function VotePage() {
     }
   }
 
-  const voteDisabled = !isConnected || !votingOpen || hasVoted || isPending || isConfirming;
+  const voteDisabled = !isConnected || !votingOpen || alreadyVoted || isPending || isConfirming;
   const toggleDisabled = !isConnected || isPending || isConfirming;
   const currentError = writeError ?? receiptError;
 
@@ -121,7 +132,7 @@ export default function VotePage() {
           <div className="stat">
             <div className="stat-label">Ваш статус</div>
             <div className="stat-value" style={{ fontSize: 18 }}>
-              {!isConnected ? "нет кошелька" : hasVoted ? "голос отдан" : "не голосовали"}
+              {!isConnected ? "нет кошелька" : alreadyVoted ? "голос отдан" : "не голосовали"}
             </div>
           </div>
         </div>
@@ -153,7 +164,7 @@ export default function VotePage() {
             Приём голосов закрыт владельцем контракта.
           </p>
         )}
-        {isConnected && votingOpen && hasVoted && (
+        {isConnected && votingOpen && alreadyVoted && (
           <p className="muted" style={{ marginTop: 12 }}>
             Ваш голос уже учтён — повторная транзакция будет отклонена.
           </p>
